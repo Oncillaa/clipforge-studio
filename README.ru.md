@@ -1,3 +1,5 @@
+![ClipForge Studio — Oncilla Digital Archive, illustrative cover](docs/brand/cover.jpg)
+
 # ClipForge Studio · Монтажная субтитров
 
 **[Открыть приложение онлайн →](https://oncillaa.github.io/apps/clipforge-studio/)** · [Скачать](https://github.com/Oncillaa/clipforge-studio/releases) · [Все 15 без установки](https://github.com/Oncillaa/oncilla-offline-studio/releases/tag/v1.1.0)

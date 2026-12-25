@@ -1,3 +1,5 @@
+![ClipForge Studio — Oncilla Digital Archive, illustrative cover](docs/brand/cover.jpg)
+
 # ClipForge Studio
 
 **[Open the app online →](https://oncillaa.github.io/apps/clipforge-studio/)** · [Downloads](https://github.com/Oncillaa/clipforge-studio/releases) · [All 15 portable tools](https://github.com/Oncillaa/oncilla-offline-studio/releases/tag/v1.1.0)
