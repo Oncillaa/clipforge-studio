@@ -155,13 +155,95 @@ def offline_flow(ctx,url):
     finally:ctx.set_offline(False)
     print("Explicit offline opt-in / exact static allowlist / offline nested-route reload / edit without private data in cache OK")
 
+# Header labels are different widths in Russian and English. Exercise both
+# sides of the compact breakpoint rather than testing only a 390px screenshot.
+HEADER_WIDTHS = (320, 340, 360, 361, 375, 379, 380, 381, 385, 386, 390, 400, 413, 414, 415,
+                 425, 450, 500, 670, 671, 768, 1440)
+HEADER_GEOMETRY = """() => {
+    const head = document.querySelector('.head');
+    const actions = document.querySelector('.head-actions');
+    const brand = document.querySelector('.brand');
+    const css = getComputedStyle(head);
+    const rect = head.getBoundingClientRect();
+    const box = el => {
+        const r = el.getBoundingClientRect();
+        return {left:r.left, right:r.right, top:r.top, bottom:r.bottom,
+                width:r.width, height:r.height};
+    };
+    const limits = {left:rect.left + parseFloat(css.paddingLeft),
+                    right:rect.right - parseFloat(css.paddingRight)};
+    const btns = [...actions.querySelectorAll('button')].map(btn => {
+        const r = box(btn);
+        const hit = document.elementFromPoint((r.left+r.right)/2,
+                                              (r.top+r.bottom)/2);
+        return {...r, id:btn.id, hittable:hit instanceof Node && btn.contains(hit),
+                label:btn.getAttribute('aria-label') || btn.textContent.trim()};
+    });
+    return {window:innerWidth, client:document.documentElement.clientWidth,
+            scroll:document.documentElement.scrollWidth,
+            visual:visualViewport.width, limits, head:box(head),
+            brand:box(brand), actions:box(actions), btns,
+            lang:document.documentElement.lang};
+}"""
+
+def responsive_header(browser, url):
+    failures=[]
+    count=0
+    for lang in ('ru','en'):
+        for width in HEADER_WIDTHS:
+            ctx=browser.new_context(viewport={"width":width,"height":920},
+                device_scale_factor=1,locale="ru-RU" if lang=="ru" else "en-US",
+                is_mobile=width<=670,has_touch=width<=670)
+            try:
+                pg=ctx.new_page()
+                errors=[]; extern=[]
+                origin=urlsplit(url)
+                pg.on("pageerror",lambda e: errors.append(str(e)))
+                pg.on("request",lambda r: extern.append(r.url) if
+                    urlsplit(r.url).netloc and urlsplit(r.url).netloc!=origin.netloc
+                    else None)
+                pg.goto(url+"?lang="+lang); wait_rows(pg,6)
+                pg.evaluate("document.fonts.ready")
+                g=pg.evaluate(HEADER_GEOMETRY)
+                eps=0.75
+                problems=[]
+                if g["lang"]!=lang: problems.append("language mismatch")
+                if g["client"]!=width or g["scroll"]>width or g["window"]>width or g["visual"]>width+eps:
+                    problems.append("horizontal page overflow")
+                if g["brand"]["left"]<g["limits"]["left"]-eps or g["actions"]["right"]>g["limits"]["right"]+eps:
+                    problems.append("toolbar exceeds shell padding")
+                if g["brand"]["right"]>g["actions"]["left"]+eps:
+                    problems.append("brand/action overlap")
+                if [b["id"] for b in g["btns"]] != ["lang","help","import","export"]:
+                    problems.append("missing or reordered toolbar buttons")
+                prev=None
+                for b in g["btns"]:
+                    if b["left"]<g["limits"]["left"]-eps or b["right"]>g["limits"]["right"]+eps or b["top"]<g["head"]["top"]-eps or b["bottom"]>g["head"]["bottom"]+eps:
+                        problems.append("button outside toolbar:"+b["id"])
+                    if b["width"]<20 or b["height"]<20 or not b["hittable"] or not b["label"]:
+                        problems.append("button not usable:"+b["id"])
+                    if prev is not None and b["left"]<prev["right"]-eps:
+                        problems.append("button overlap:"+prev["id"]+"/"+b["id"])
+                    prev=b
+                if errors or extern: problems.append("runtime errors or external requests")
+                label=f"{lang.upper()} {width}px"
+                right=g["actions"]["right"]; limit=g["limits"]["right"]
+                print(f"{label}: scroll={g['scroll']} action right={right:.1f} (limit={limit:.1f}) "+("FAIL "+", ".join(problems) if problems else "OK"))
+                if problems: failures.append(label+": "+", ".join(problems))
+                count+=1
+            finally: ctx.close()
+    assert not failures, "; ".join(failures)
+    print(f"{count}/{count} localized header geometry checks passed")
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--screenshots",action="store_true");args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument("--screenshots",action="store_true");parser.add_argument("--header-only",action="store_true");args=parser.parse_args()
     with served() as url, sync_playwright() as p:
         launch={"args":["--disable-dev-shm-usage"]};binary=os.environ.get("CHROMIUM_PATH")
         if binary:launch["executable_path"]=binary
         browser=p.chromium.launch(**launch)
         try:
+            responsive_header(browser,url)
+            if args.header_only: return
             for name,w,h in [("desktop",1440,1000),("mobile",390,844)]:
                 ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1,locale="ru-RU",is_mobile=name=="mobile",has_touch=name=="mobile",accept_downloads=True)
                 try:
