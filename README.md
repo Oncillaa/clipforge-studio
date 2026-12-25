@@ -1,5 +1,7 @@
 # ClipForge Studio
 
+**[Open the app online →](https://oncillaa.github.io/apps/clipforge-studio/)** · [Downloads](https://github.com/Oncillaa/clipforge-studio/releases)
+
 **A subtitle editing desk, not a video upload form.** Open a local SRT or plain WebVTT track, scrub to the word you need, repair its timing, and download the result. The demo opens on a hand-drawn night tram with a six-cue script. It works without a video.
 
 [Русский README](./README.ru.md) · [Run locally](#run-locally) · [Format boundaries](#format-boundaries)
