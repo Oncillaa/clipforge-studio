@@ -1,0 +1,1 @@
+{"name":"clipforge-studio","version":"1.0.0","private":true,"description":"Local-first plain-text SRT and WebVTT subtitle editor.","license":"MIT","type":"module","engines":{"node":">=20"},"scripts":{"start":"node server.mjs","test":"node --test tests/*.test.mjs"}}
