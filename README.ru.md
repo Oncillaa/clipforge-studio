@@ -1,6 +1,6 @@
 # ClipForge Studio · Монтажная субтитров
 
-**[Открыть приложение онлайн →](https://oncillaa.github.io/apps/clipforge-studio/)** · [Скачать](https://github.com/Oncillaa/clipforge-studio/releases)
+**[Открыть приложение онлайн →](https://oncillaa.github.io/apps/clipforge-studio/)** · [Скачать](https://github.com/Oncillaa/clipforge-studio/releases) · [Все 15 без установки](https://github.com/Oncillaa/oncilla-offline-studio/releases/tag/v1.1.0)
 
 **Когда в субтитрах съехала одна фраза, не нужно заново экспортировать видео.** Открой SRT или простой WebVTT, найди реплику на шкале, поправь текст или таймкод и скачай новую дорожку. Можно работать совсем без видео: на старте открыта вымышленная сцена про ночной трамвай.
 
