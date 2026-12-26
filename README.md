@@ -1,4 +1,4 @@
-![ClipForge Studio — Oncilla Digital Archive, illustrative cover](docs/brand/cover.jpg)
+![ClipForge Studio · ONCILLA Night Lab](docs/brand/cover.jpg)
 
 # ClipForge Studio
 
